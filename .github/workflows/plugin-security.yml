@@ -23,15 +23,22 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: npm install --ignore-scripts --no-audit
+          node-version: '22.23.5'
+      - run: npm install --ignore-scripts --no-audit --engine-strict
       - run: node scripts/glob-test.js
+      - run: node scripts/clean-test.js
       - run: ./node_modules/.bin/jshint src/tiny-pubsub.js
       - run: ./node_modules/.bin/grunt
       - run: npm test
       - name: Verify generated artifact parses as ES5
         run: node -e 'require("acorn").parse(require("fs").readFileSync("dist/ba-tiny-pubsub.min.js", "utf8"), {ecmaVersion:5})'
       - run: node scripts/watch-test.js
+      - name: Verify watch rejects a real lint failure
+        run: |
+          if node scripts/watch-test.js --negative > "$RUNNER_TEMP/watch-negative.log" 2>&1; then cat "$RUNNER_TEMP/watch-negative.log"; exit 1; fi
+          cat "$RUNNER_TEMP/watch-negative.log"
+          grep -Fq '__watch_negative_control__' "$RUNNER_TEMP/watch-negative.log"
+          grep -Fq 'Warning: Task "jshint:src" failed' "$RUNNER_TEMP/watch-negative.log"
   legacy-compatibility:
     runs-on: ubuntu-22.04
     strategy:
@@ -51,8 +58,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: npm install --ignore-scripts --no-audit
+          node-version: '22.23.5'
+      - run: npm install --ignore-scripts --no-audit --engine-strict
       - name: Download and verify the isolated official legacy fixture
         run: |
           mkdir -p "$RUNNER_TEMP/jquery-fixtures"
@@ -74,6 +81,6 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: npm install --ignore-scripts --no-audit
+          node-version: '22.23.5'
+      - run: npm install --ignore-scripts --no-audit --engine-strict
       - run: npm audit

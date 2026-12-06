@@ -1,5 +1,7 @@
 'use strict';
 
+var fs = require('fs');
+
 module.exports = function(grunt) {
 
   // Project configuration.
@@ -80,8 +82,13 @@ module.exports = function(grunt) {
     },
   });
 
+  grunt.registerMultiTask('clean', 'Remove generated files', function() {
+    this.filesSrc.forEach(function(file) {
+      fs.rmSync(file, { recursive: true, force: true });
+    });
+  });
+
   // These plugins provide necessary tasks.
-  grunt.loadNpmTasks('grunt-contrib-clean');
   grunt.loadNpmTasks('grunt-contrib-concat');
   grunt.loadNpmTasks('grunt-contrib-uglify');
   grunt.loadNpmTasks('grunt-contrib-qunit');
