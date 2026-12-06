@@ -58,11 +58,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/jquery-fixtures"
           curl --fail --silent --show-error --location --proto '=https' "https://code.jquery.com/jquery-${{ matrix.jquery }}.js" --output "$RUNNER_TEMP/jquery-fixtures/jquery-${{ matrix.jquery }}.js"
           node -e 'const fs = require("fs"), crypto = require("crypto"); const actual = crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("base64"); if (actual !== process.env.EXPECTED_HASH) throw new Error("jQuery fixture checksum mismatch");' "$RUNNER_TEMP/jquery-fixtures/jquery-${{ matrix.jquery }}.js"
-          ln -s "$RUNNER_TEMP/jquery-fixtures" test/fixtures
           mv node_modules/jquery/dist/jquery.js "$RUNNER_TEMP/jquery-current.js"
           ln -s "$RUNNER_TEMP/jquery-fixtures/jquery-${{ matrix.jquery }}.js" node_modules/jquery/dist/jquery.js
       - run: ./node_modules/.bin/grunt
       - run: npm test
+      - run: ln -s "$RUNNER_TEMP/jquery-fixtures" test/fixtures
       - name: Exercise the local version selector on both test pages
         run: |
           node -e 'const assert = require("assert"), path = require("path"), {pathToFileURL} = require("url"), puppeteer = require("puppeteer"); (async () => { const browser = await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND"]}); try { for (const file of ["tiny-pubsub.html","dist.html"]) { const page = await browser.newPage(); await page.goto(pathToFileURL(path.resolve("test",file)).href + "?jquery=" + process.argv[1]); await page.waitForFunction(() => document.querySelector("#qunit-testresult .failed"), {timeout:15000}); const result = await page.evaluate(() => ({version:window._$.fn.jquery, failed:document.querySelector("#qunit-testresult .failed").textContent, tests:document.querySelectorAll("#qunit-tests > li").length})); assert.strictEqual(result.version,process.argv[1]); assert.strictEqual(result.failed,"0"); assert.strictEqual(result.tests,4); await page.close(); } } finally { await browser.close(); } })().catch(error => {console.error(error); process.exitCode = 1;});' '${{ matrix.jquery }}'
