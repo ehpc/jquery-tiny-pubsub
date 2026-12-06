@@ -46,7 +46,7 @@ function observe(data) {
   if (/Warning: Task .* failed|Aborted due to warnings|Fatal error|[1-9][0-9]* failed/.test(output)) {
     finish(false, "Triggered watch tasks failed");
   } else if (started && /Running "jshint:src"/.test(output) && /[1-9][0-9]* files? lint free/.test(output) &&
-             /Testing test\/tiny-pubsub[.]html\\s/.test(output) && /Testing test\/dist[.]html\\s/.test(output) &&
+             output.indexOf("Testing test/tiny-pubsub.html") !== -1 && output.indexOf("Testing test/dist.html") !== -1 &&
              /[1-9][0-9]* tests completed in .*0 failed, 0 skipped, and 0 todo/.test(output) &&
              /Done[.]/.test(output) && /Completed in/.test(output)) {
     finish(true);
