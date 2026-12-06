@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'package.json'
+      - 'tiny-pubsub.jquery.json'
+      - 'libs/**'
       - 'Gruntfile.js'
       - 'src/**'
       - 'test/**'
@@ -27,7 +29,38 @@ jobs:
       - run: ./node_modules/.bin/jshint src/tiny-pubsub.js
       - run: ./node_modules/.bin/grunt
       - run: npm test
+      - name: Verify generated artifact parses as ES5
+        run: node -e 'require("acorn").parse(require("fs").readFileSync("dist/ba-tiny-pubsub.min.js", "utf8"), {ecmaVersion:5})'
       - run: node scripts/watch-test.js
+  legacy-compatibility:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - jquery: '1.7.2'
+            sha256: 'FxfqH96M63WENBok78hchTCDxmChGFlo+/lFIPcZPeI='
+          - jquery: '1.9.0'
+            sha256: 'TXsBwvYEO87oOjPQ9ifcb7wn3IrrW91dhj6EMEtRLvM='
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      EXPECTED_HASH: ${{ matrix.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit
+      - name: Download and verify the isolated official legacy fixture
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' "https://code.jquery.com/jquery-${{ matrix.jquery }}.js" --output "$RUNNER_TEMP/jquery-legacy.js"
+          node -e 'const fs = require("fs"), crypto = require("crypto"); const actual = crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("base64"); if (actual !== process.env.EXPECTED_HASH) throw new Error("jQuery fixture checksum mismatch");' "$RUNNER_TEMP/jquery-legacy.js"
+          mv node_modules/jquery/dist/jquery.js "$RUNNER_TEMP/jquery-current.js"
+          ln -s "$RUNNER_TEMP/jquery-legacy.js" node_modules/jquery/dist/jquery.js
+      - run: ./node_modules/.bin/grunt
+      - run: npm test
   audit:
     runs-on: ubuntu-22.04
     steps:
