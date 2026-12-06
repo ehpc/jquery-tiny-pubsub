@@ -7,7 +7,7 @@ Please don't edit files in the `dist` subdirectory as they are generated via gru
 Regarding code style like indentation and whitespace, **follow the conventions you see used in the source already.**
 
 ### Browser tests
-The QUnit tests run in Chrome through Puppeteer. Set `CHROME_BIN` to use an existing Chrome executable when needed. Run `grunt` to build, then `npm test` to test both the source and built plugin.
+The QUnit tests run in Chrome through Puppeteer. Set `CHROME_BIN` to use an existing Chrome executable when needed. Run `grunt` to build, then `npm test` to test both the source and built plugin. The default fixture is the installed jQuery 3.7.1. To test another version offline, place its authentic `jquery-VERSION.js` in `test/fixtures/` and open a test page with `?jquery=VERSION`. Legacy fixtures are for isolated compatibility testing only and are not shipped or recommended for production.
 
 ## Modifying the code
 For development, install Node.js 22.12 or later and npm. The plugin itself retains its jQuery compatibility requirements.
