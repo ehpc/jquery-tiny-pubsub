@@ -1,0 +1,86 @@
+name: Plugin security validation
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'tiny-pubsub.jquery.json'
+      - 'libs/**'
+      - 'Gruntfile.js'
+      - 'src/**'
+      - 'test/**'
+      - 'scripts/**'
+      - '.github/workflows/plugin-security.yml'
+permissions:
+  contents: read
+jobs:
+  build-and-browser:
+    runs-on: ubuntu-22.04
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - run: npm install --ignore-scripts --no-audit --engine-strict
+      - run: node scripts/glob-test.js
+      - run: node scripts/clean-test.js
+      - run: ./node_modules/.bin/jshint src/tiny-pubsub.js
+      - run: ./node_modules/.bin/grunt
+      - run: npm test
+      - name: Verify generated artifact parses as ES5
+        run: node -e 'require("acorn").parse(require("fs").readFileSync("dist/ba-tiny-pubsub.min.js", "utf8"), {ecmaVersion:5})'
+      - run: node scripts/watch-test.js
+      - name: Verify watch rejects a real lint failure
+        run: |
+          if node scripts/watch-test.js --negative > "$RUNNER_TEMP/watch-negative.log" 2>&1; then cat "$RUNNER_TEMP/watch-negative.log"; exit 1; fi
+          cat "$RUNNER_TEMP/watch-negative.log"
+          grep -Fq '__watch_negative_control__' "$RUNNER_TEMP/watch-negative.log"
+          grep -Fq 'Warning: Task "jshint:src" failed' "$RUNNER_TEMP/watch-negative.log"
+  legacy-compatibility:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - jquery: '1.7.2'
+            sha256: 'FxfqH96M63WENBok78hchTCDxmChGFlo+/lFIPcZPeI='
+          - jquery: '1.9.0'
+            sha256: 'TXsBwvYEO87oOjPQ9ifcb7wn3IrrW91dhj6EMEtRLvM='
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      EXPECTED_HASH: ${{ matrix.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - run: npm install --ignore-scripts --no-audit --engine-strict
+      - name: Download and verify the isolated official legacy fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/jquery-fixtures"
+          curl --fail --silent --show-error --location --proto '=https' "https://code.jquery.com/jquery-${{ matrix.jquery }}.js" --output "$RUNNER_TEMP/jquery-fixtures/jquery-${{ matrix.jquery }}.js"
+          node -e 'const fs = require("fs"), crypto = require("crypto"); const actual = crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("base64"); if (actual !== process.env.EXPECTED_HASH) throw new Error("jQuery fixture checksum mismatch");' "$RUNNER_TEMP/jquery-fixtures/jquery-${{ matrix.jquery }}.js"
+          mv node_modules/jquery/dist/jquery.js "$RUNNER_TEMP/jquery-current.js"
+          ln -s "$RUNNER_TEMP/jquery-fixtures/jquery-${{ matrix.jquery }}.js" node_modules/jquery/dist/jquery.js
+      - run: ./node_modules/.bin/grunt
+      - run: npm test
+      - run: ln -s "$RUNNER_TEMP/jquery-fixtures" test/fixtures
+      - name: Exercise the local version selector on both test pages
+        run: |
+          node -e 'const assert = require("assert"), path = require("path"), {pathToFileURL} = require("url"), puppeteer = require("puppeteer"); (async () => { const browser = await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND"]}); try { for (const file of ["tiny-pubsub.html","dist.html"]) { const page = await browser.newPage(); await page.goto(pathToFileURL(path.resolve("test",file)).href + "?jquery=" + process.argv[1]); await page.waitForFunction(() => document.querySelector("#qunit-testresult .failed"), {timeout:15000}); const result = await page.evaluate(() => ({version:window._$.fn.jquery, failed:document.querySelector("#qunit-testresult .failed").textContent, tests:document.querySelectorAll("#qunit-tests > li").length})); assert.strictEqual(result.version,process.argv[1]); assert.strictEqual(result.failed,"0"); assert.strictEqual(result.tests,4); await page.close(); } } finally { await browser.close(); } })().catch(error => {console.error(error); process.exitCode = 1;});' '${{ matrix.jquery }}'
+  audit:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - run: npm install --ignore-scripts --no-audit --engine-strict
+      - run: npm audit

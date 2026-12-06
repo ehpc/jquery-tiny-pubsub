@@ -1,5 +1,7 @@
 'use strict';
 
+var fs = require('fs');
+
 module.exports = function(grunt) {
 
   // Project configuration.
@@ -10,7 +12,7 @@ module.exports = function(grunt) {
       '<%= grunt.template.today("yyyy-mm-dd") %>\n' +
       '<%= pkg.homepage ? "* " + pkg.homepage + "\\n" : "" %>' +
       '* Copyright (c) <%= grunt.template.today("yyyy") %> <%= pkg.author.name %>;' +
-      ' Licensed <%= _.pluck(pkg.licenses, "type").join(", ") %> */\n',
+      ' Licensed <%= pkg.licenses.map(function (license) { return license.type; }).join(", ") %> */\n',
     // Task configuration.
     clean: {
       src: ['dist']
@@ -27,6 +29,7 @@ module.exports = function(grunt) {
     },
     uglify: {
       options: {
+        compress: { arrows: false },
         banner: '<%= banner %>'
       },
       dist: {
@@ -35,6 +38,12 @@ module.exports = function(grunt) {
       },
     },
     qunit: {
+      options: {
+        puppeteer: {
+          executablePath: process.env.CHROME_BIN || undefined,
+          args: process.env.CI ? ['--no-sandbox', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND'] : []
+        }
+      },
       files: ['test/**/*.html']
     },
     jshint: {
@@ -73,8 +82,13 @@ module.exports = function(grunt) {
     },
   });
 
+  grunt.registerMultiTask('clean', 'Remove generated files', function() {
+    this.filesSrc.forEach(function(file) {
+      fs.rmSync(file, { recursive: true, force: true });
+    });
+  });
+
   // These plugins provide necessary tasks.
-  grunt.loadNpmTasks('grunt-contrib-clean');
   grunt.loadNpmTasks('grunt-contrib-concat');
   grunt.loadNpmTasks('grunt-contrib-uglify');
   grunt.loadNpmTasks('grunt-contrib-qunit');
