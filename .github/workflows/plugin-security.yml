@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - run: npm install --ignore-scripts --no-audit
       - run: node scripts/glob-test.js
       - run: ./node_modules/.bin/grunt
@@ -34,6 +34,6 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - run: npm install --ignore-scripts --no-audit
       - run: npm audit
