@@ -1,0 +1,39 @@
+name: Plugin security validation
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'Gruntfile.js'
+      - 'src/**'
+      - 'test/**'
+      - 'scripts/**'
+      - '.github/workflows/plugin-security.yml'
+permissions:
+  contents: read
+jobs:
+  build-and-browser:
+    runs-on: ubuntu-22.04
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts --no-audit
+      - run: node scripts/glob-test.js
+      - run: ./node_modules/.bin/grunt
+      - run: npm test
+  audit:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts --no-audit
+      - run: npm audit
