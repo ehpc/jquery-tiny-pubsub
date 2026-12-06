@@ -6,10 +6,8 @@ Please don't edit files in the `dist` subdirectory as they are generated via gru
 ### Code style
 Regarding code style like indentation and whitespace, **follow the conventions you see used in the source already.**
 
-### PhantomJS
-While grunt can run the included unit tests via [PhantomJS](http://phantomjs.org/), this shouldn't be considered a substitute for the real thing. Please be sure to test the `test/*.html` unit test file(s) in _actual_ browsers.
-
-See the [Why does grunt complain that PhantomJS isn't installed?](https://github.com/gruntjs/grunt/blob/master/docs/faq.md#why-does-grunt-complain-that-phantomjs-isnt-installed) guide in the [Grunt FAQ](https://github.com/gruntjs/grunt/blob/master/docs/faq.md) for help with installing or troubleshooting PhantomJS.
+### Browser tests
+The QUnit tests run in Chrome through Puppeteer. Set `CHROME_BIN` to use an existing Chrome executable when needed. Run `grunt` to build, then `npm test` to test both the source and built plugin.
 
 ## Modifying the code
 First, ensure that you have the latest [Node.js](http://nodejs.org/) and [npm](http://npmjs.org/) installed.
