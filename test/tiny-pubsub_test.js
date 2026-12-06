@@ -31,7 +31,7 @@
     }
   });
 
-  QUnit.test(null, function(assert) {
+  QUnit.test('order', function(assert) {
     $.subscribe('order', this.createHandler('order1'));
     $.subscribe('order', this.createHandler('order2'));
     $.subscribe('order.xyz', this.createHandler('order3'));
@@ -45,7 +45,7 @@
     ], 'handlers should fire in the order in which they were bound.');
   });
 
-  QUnit.test(null, function(assert) {
+  QUnit.test('arguments', function(assert) {
     $.subscribe('arguments', this.createHandler('arguments1'));
     $.subscribe('arguments.xyz', this.createHandler('arguments2'));
     $.subscribe('arguments.abc', this.createHandler('arguments3'));
@@ -57,7 +57,7 @@
     ], 'handlers should receive all passed arguments.');
   });
 
-  QUnit.test(null, function(assert) {
+  QUnit.test('namespaces', function(assert) {
     $.subscribe('namespaces', this.createHandler('namespaces1'));
     $.subscribe('namespaces.xyz', this.createHandler('namespaces2'));
     $.subscribe('namespaces.abc', this.createHandler('namespaces3'));
@@ -67,7 +67,7 @@
     ], 'publishing should support jquery event namespaces.');
   });
 
-  QUnit.test(null, function(assert) {
+  QUnit.test('unsubscribe', function(assert) {
     $.subscribe('unsubscribe', this.createHandler('unsubscribe1'));
     $.subscribe('unsubscribe.xyz', this.createHandler('unsubscribe2'));
     $.subscribe('unsubscribe.abc', this.createHandler('unsubscribe3'));
