@@ -24,6 +24,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit
       - run: node scripts/glob-test.js
+      - run: ./node_modules/.bin/jshint src/tiny-pubsub.js
       - run: ./node_modules/.bin/grunt
       - run: npm test
       - run: node scripts/watch-test.js
