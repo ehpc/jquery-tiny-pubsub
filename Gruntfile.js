@@ -27,6 +27,7 @@ module.exports = function(grunt) {
     },
     uglify: {
       options: {
+        compress: { arrows: false },
         banner: '<%= banner %>'
       },
       dist: {
@@ -38,7 +39,7 @@ module.exports = function(grunt) {
       options: {
         puppeteer: {
           executablePath: process.env.CHROME_BIN || undefined,
-          args: process.env.CI ? ['--no-sandbox'] : []
+          args: process.env.CI ? ['--no-sandbox', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND'] : []
         }
       },
       files: ['test/**/*.html']
