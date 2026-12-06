@@ -5,6 +5,8 @@ A really, really, REALLY tiny pub/sub implementation for jQuery.
 _(see the [original gist](https://gist.github.com/661855))_
 
 ## Getting Started
+The plugin metadata supports jQuery 1.7.x and 3.7.1 or later within the 3.x series. Use a current patched 3.x release; legacy jQuery releases have known security vulnerabilities.
+
 Download the [production version][min] or the [development version][max].
 
 [min]: https://raw.github.com/cowboy/jquery-tiny-pubsub/master/dist/tiny-pubsub.min.js
