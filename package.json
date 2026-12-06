@@ -8,6 +8,8 @@
     "test": "grunt qunit"
   },
   "devDependencies": {
+    "acorn": "^8.15.0",
+    "jquery": "3.7.1",
     "grunt-contrib-clean": "^2.0.1",
     "grunt-contrib-jshint": "^3.2.0",
     "grunt-contrib-qunit": "^7.0.0",
