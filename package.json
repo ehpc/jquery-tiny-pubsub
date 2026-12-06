@@ -8,12 +8,16 @@
     "test": "grunt qunit"
   },
   "devDependencies": {
-    "grunt-contrib-clean": "~0.4.0rc6",
-    "grunt-contrib-jshint": "0.1.1rc6",
-    "grunt-contrib-qunit": "0.1.1rc6",
-    "grunt-contrib-concat": "0.1.2rc6",
-    "grunt-contrib-uglify": "0.1.1rc6",
-    "grunt-contrib-watch": "0.2.0rc5",
-    "grunt": "0.4.0rc7"
+    "grunt-contrib-clean": "^2.0.1",
+    "grunt-contrib-jshint": "^3.2.0",
+    "grunt-contrib-qunit": "^7.0.0",
+    "grunt-contrib-concat": "^2.1.0",
+    "grunt-contrib-uglify": "^5.2.2",
+    "grunt-contrib-watch": "^1.1.0",
+    "grunt": "^1.6.3",
+    "qunit": "^2.24.1"
+  },
+  "overrides": {
+    "grunt": { "glob": "^14.0.6" }
   }
 }
