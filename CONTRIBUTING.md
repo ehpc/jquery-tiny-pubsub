@@ -10,7 +10,7 @@ Regarding code style like indentation and whitespace, **follow the conventions y
 The QUnit tests run in Chrome through Puppeteer. Set `CHROME_BIN` to use an existing Chrome executable when needed. Run `grunt` to build, then `npm test` to test both the source and built plugin.
 
 ## Modifying the code
-First, ensure that you have the latest [Node.js](http://nodejs.org/) and [npm](http://npmjs.org/) installed.
+For development, install Node.js 22.12 or later and npm. The plugin itself retains its jQuery compatibility requirements.
 
 Test that grunt is installed globally by running `grunt --version` at the command-line.  If grunt isn't installed globally, run `npm install -g grunt` to install the latest version. _You may need to run `sudo npm install -g grunt`._
 
